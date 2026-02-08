@@ -14,6 +14,6 @@ pub const Padding = struct {
 };
 
 pub const Size = struct {
-    width : f32,
-    height: f32
+    width : f32 = 0,
+    height: f32 = 0
 };

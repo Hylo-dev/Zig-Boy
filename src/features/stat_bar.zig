@@ -1,105 +1,97 @@
-const std = @import("std");
-const ray = @import("../utils/raylib_import.zig").c;
+const std  = @import("std");
+const ray  = @import("../utils/raylib_import.zig").c;
 const Size = @import("../theme/metrics.zig").Size;
+const Text = @import("../ui/widgets/text.zig").Text;
 
-// Definizione dei dati per ogni sezione
 pub const StatItem = struct {
-    label: [:0]const u8, // Es: "HP", "LVL"
-    weight: f32,         // Percentuale (0.0 a 1.0)
+    label: [:0]const u8,
+    weight: f32,
 
-    // Opzionali: se > 0 disegna la barra di progresso
     val: f32 = 0,
     max: f32 = 0,
 };
 
 pub const StatsBar = struct {
-    items: []const StatItem,
-    width: f32,          // Larghezza totale disponibile (es. ScreenWidth)
-    height: f32,         // Altezza della barra
-    font: ray.Font,
-    color: ray.Color,
+    items : []const StatItem,
+    width : f32,
+    height: f32,
+    font  : ray.Font,
+    color : ray.Color,
 
     pub fn init(
-        width: f32,
+        width : f32,
         height: f32,
-        items: []const StatItem,
-        font: ray.Font,
-        color: ray.Color
+        items : []const StatItem,
+        font  : ray.Font,
+        color : ray.Color
     ) StatsBar {
         return .{
-            .width = width,
+            .width  = width,
             .height = height,
-            .items = items,
-            .font = font,
-            .color = color,
+            .items  = items,
+            .font   = font,
+            .color  = color,
         };
     }
 
-    pub fn draw(self: StatsBar, x: f32, y: f32) Size {
-        var cursorX: f32 = x;
+    pub fn draw(
+        self: StatsBar,
+        x   : f32,
+        y   : f32
+    ) Size {
+        var cursorX  : f32 = x;
         var centeredY: f32 = 0;
 
         for (self.items, 0..) |item, i| {
             const sectionWidth = self.width * item.weight;
             const endSection   = cursorX + sectionWidth;
-            var textSize: ray.Vector2 = .{};
+            var textSize: Size = .{};
 
             if (i == 0) {
-                textSize  = ray.MeasureTextEx(self.font, item.label, 25, 1);
-                centeredY = y + (textSize.y / 2);
+                const titleText = Text.init(item.label, self.font, 30, self.color);
+
+                textSize  = titleText.measure();
+                centeredY = y + (textSize.height / 2);
 
                 ray.DrawLineEx(
                     .{ .x = x, .y = centeredY},
                     .{ .x = x, .y = centeredY + 27},
-                    2,
-                    ray.GREEN
+                    1.5,
+                    self.color
                 );
 
-                cursorX += sectionWidth - textSize.x;
+                cursorX += sectionWidth - textSize.width;
                 ray.DrawLineEx(
                     .{ .x = x, .y = centeredY},
                     .{ .x = cursorX, .y = centeredY},
-                    2,
-                    ray.GREEN
+                    1.5,
+                    self.color
                 );
 
                 cursorX += 15;
-                ray.DrawTextEx(
-                    self.font,
-                    item.label,
-                    .{ .x = cursorX, .y = y},
-                    25,
-                    2,
-                    ray.GREEN
-                );
+                _ = titleText.draw(cursorX, y);
 
-                cursorX += textSize.x + 15;
+                cursorX += textSize.width + 15;
                 continue;
             }
 
             ray.DrawLineEx(
                 .{ .x = cursorX, .y = centeredY},
                 .{ .x = endSection, .y = centeredY},
-                2,
-                ray.GREEN
+                1.5,
+                self.color
             );
 
             ray.DrawLineEx(
                 .{ .x = endSection, .y = centeredY},
                 .{ .x = endSection, .y = centeredY + 27},
-                2,
-                ray.GREEN
+                1.5,
+                self.color
             );
 
-            textSize = ray.MeasureTextEx(self.font, item.label, 15, 1);
-            ray.DrawTextEx(
-                self.font,
-                item.label,
-                .{ .x = cursorX, .y = centeredY + 5},
-                20,
-                1,
-                ray.GREEN
-            );
+            var statText = Text.init(item.label, self.font, 20, self.color);
+            textSize = statText.measure();
+            _ = statText.draw(cursorX, centeredY + 5);
 
             var buffer: [32]u8 = undefined;
             const newString = if (item.max > 0)
@@ -107,19 +99,12 @@ pub const StatsBar = struct {
             else
                 std.fmt.bufPrintZ(&buffer, "{d:.0}", .{item.val}) catch unreachable;
 
-            textSize = ray.MeasureTextEx(self.font, newString, 20, 1);
-            cursorX  = endSection - textSize.x;
-            ray.DrawTextEx(
-                self.font,
-                newString,
-                .{ .x = cursorX - 5, .y = centeredY + 5},
-                20,
-                1,
-                ray.GREEN
-            );
+            statText = Text.init(newString, self.font, 20, self.color);
+            textSize = statText.measure();
+            cursorX  = endSection - textSize.width;
+            _ = statText.draw(cursorX - 5, centeredY + 5);
 
-            cursorX += textSize.x + 10;
-
+            cursorX += textSize.width + 10;
         }
 
 
