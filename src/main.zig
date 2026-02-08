@@ -27,7 +27,6 @@ fn handleButtonClick(ptr: *anyopaque) void {
     std.debug.print("Debug OK button, {d}\n", .{state.hour});
 }
 
-
 pub fn main() !void {
     ray.SetConfigFlags(ray.FLAG_WINDOW_RESIZABLE);
 
@@ -59,16 +58,21 @@ pub fn main() !void {
         ray.ClearBackground(ray.BLACK);
 
         const statsData = &[_]header.StatItem{
-            .{ .label = "STATS", .weight = 0.10 },
-            .{ .label = "LVL",   .weight = 0.13, .val = 20 },
+            .{ .label = "STATS", .weight = 0.10                         },
+            .{ .label = "LVL",   .weight = 0.13, .val = 20              },
             .{ .label = "HP",    .weight = 0.22, .val = 200, .max = 200 },
-            .{ .label = "AP",    .weight = 0.22, .val = 80, .max = 80 },
-            .{ .label = "XP",    .weight = 0.25, .val = 10, .max = 200 },
+            .{ .label = "AP",    .weight = 0.22, .val = 80,  .max = 80  },
+            .{ .label = "XP",    .weight = 0.25, .val = 10,  .max = 200 },
         };
 
         const topBar = header.StatsBar.init(
+<<<<<<< Updated upstream
             @floatFromInt(ray.GetScreenWidth()), 
             60,                                  
+=======
+            @floatFromInt(ray.GetScreenWidth()),
+            60,
+>>>>>>> Stashed changes
             statsData,
             font,
             palette.primary
