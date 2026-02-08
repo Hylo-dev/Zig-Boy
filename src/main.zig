@@ -34,6 +34,8 @@ pub fn main() !void {
     ray.InitWindow(960, 544, "Vaul-Tec");
     defer ray.CloseWindow();
 
+    ray.SetWindowMinSize(960, 544);
+
     ray.SetTargetFPS(60);
 
     const font = ray.LoadFontEx("assets/fonts/monofonto.otf", 128, null, 0);
@@ -64,10 +66,9 @@ pub fn main() !void {
             .{ .label = "XP",    .weight = 0.25, .val = 10, .max = 200 },
         };
 
-        // CREA IL COMPONENTE
         const topBar = header.StatsBar.init(
-            @floatFromInt(ray.GetScreenWidth()), // Larghezza totale schermo
-            60,                                  // Altezza barra (es. 60px)
+            @floatFromInt(ray.GetScreenWidth()), 
+            60,                                  
             statsData,
             font,
             palette.primary
