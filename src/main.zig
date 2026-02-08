@@ -56,27 +56,6 @@ pub fn main() !void {
 
         ray.ClearBackground(ray.BLACK);
 
-        // const header = HStack(.{
-        //     .frame = Frame {
-        //         .maxWidth = @floatFromInt(ray.GetScreenWidth())
-        //     },
-        //     .padding = Padding {
-        //         .leading = 0,
-        //         .bottom  = 0,
-        //         .top     = 0
-        //     },
-        //     .distribution = .SpaceEvenly,
-        //     .alignment    = .Center,
-        //     .children = .{
-        //         Text.init("STAT", font, 30, palette.primary),
-        //         Text.init("INV", font, 30, palette.primary),
-        //         Text.init("DATA", font, 30, palette.primary),
-        //         Text.init("MAP", font, 30, palette.primary),
-        //         Text.init("RADIO", font, 30, palette.primary)
-        //
-        //     }
-        // });
-
         const statsData = &[_]header.StatItem{
             .{ .label = "STATS", .weight = 0.10 },
             .{ .label = "LVL",   .weight = 0.13, .val = 20 },
