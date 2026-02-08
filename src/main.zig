@@ -2,6 +2,7 @@ const std          = @import("std");
 const ray_import   = @import("utils/raylib_import.zig");
 const components   = @import("utils/components_import.zig");
 const header       = @import("features/stat_bar.zig");
+const footer       = @import("features/section_bar.zig");
 const ray          = ray_import.c;
 
 const time = @cImport({
@@ -22,18 +23,17 @@ const TimeState = struct {
     time_slice: [:0]const u8 = "",
 };
 
-fn handleButtonClick(ptr: *anyopaque) void {
-    const state = @as(*TimeState, @ptrCast(@alignCast(ptr)));
-    std.debug.print("Debug OK button, {d}\n", .{state.hour});
+fn handleButtonClick(cursor: *u32, index: u32) void {
+    cursor.* = index;
+    std.debug.print("{d}\n", .{cursor.*});
 }
+
 
 pub fn main() !void {
     ray.SetConfigFlags(ray.FLAG_WINDOW_RESIZABLE);
 
     ray.InitWindow(960, 544, "Vaul-Tec");
     defer ray.CloseWindow();
-
-    ray.SetWindowMinSize(960, 544);
 
     ray.SetTargetFPS(60);
 
@@ -49,6 +49,7 @@ pub fn main() !void {
         ray.BLACK
     );
 
+    var cursorSections: u32 = 0;
     while (!ray.WindowShouldClose()) {
         updateTime(&state);
 
@@ -58,24 +59,46 @@ pub fn main() !void {
         ray.ClearBackground(ray.BLACK);
 
         const statsData = &[_]header.StatItem{
-            .{ .label = "STATS", .weight = 0.10                         },
-            .{ .label = "LVL",   .weight = 0.13, .val = 20              },
+            .{ .label = "STATS", .weight = 0.10 },
+            .{ .label = "LVL",   .weight = 0.13, .val = 20 },
             .{ .label = "HP",    .weight = 0.22, .val = 200, .max = 200 },
-            .{ .label = "AP",    .weight = 0.22, .val = 80,  .max = 80  },
-            .{ .label = "XP",    .weight = 0.25, .val = 10,  .max = 200 },
+            .{ .label = "AP",    .weight = 0.22, .val = 80, .max = 80 },
+            .{ .label = "XP",    .weight = 0.25, .val = 10, .max = 200 },
         };
 
+        // CREA IL COMPONENTE
         const topBar = header.StatsBar.init(
-<<<<<<< Updated upstream
-            @floatFromInt(ray.GetScreenWidth()), 
-            60,                                  
-=======
             @floatFromInt(ray.GetScreenWidth()),
             60,
->>>>>>> Stashed changes
             statsData,
             font,
             palette.primary
+        );
+
+        const footerData = &[_][:0]const u8 {
+            "Test",
+            "Test1"
+        };
+
+        if (ray.IsKeyPressed(ray.KEY_RIGHT)) {
+            if (cursorSections < footerData.len - 1) {
+                cursorSections += 1;
+            }
+        }
+
+        if (ray.IsKeyPressed(ray.KEY_LEFT)) {
+            if (cursorSections > 0) {
+                cursorSections -= 1;
+            }
+        }
+
+        const value = footer.SectionBar.init(
+            @floatFromInt(ray.GetScreenWidth()),
+            20,
+            footerData,
+            font,
+            palette.primary,
+            &cursorSections
         );
 
         var stack = components.VStack(.{
@@ -88,6 +111,7 @@ pub fn main() !void {
             .children = .{
                 topBar,
 
+                value
             }
         });
 

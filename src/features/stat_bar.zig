@@ -6,7 +6,6 @@ const Text = @import("../ui/widgets/text.zig").Text;
 pub const StatItem = struct {
     label: [:0]const u8,
     weight: f32,
-
     val: f32 = 0,
     max: f32 = 0,
 };
@@ -44,7 +43,7 @@ pub const StatsBar = struct {
 
         for (self.items, 0..) |item, i| {
             const sectionWidth = self.width * item.weight;
-            const endSection   = cursorX + sectionWidth;
+            const endSection   = cursorX    + sectionWidth;
             var textSize: Size = .{};
 
             if (i == 0) {
@@ -76,15 +75,15 @@ pub const StatsBar = struct {
             }
 
             ray.DrawLineEx(
-                .{ .x = cursorX, .y = centeredY},
-                .{ .x = endSection, .y = centeredY},
+                .{ .x = cursorX,    .y = centeredY },
+                .{ .x = endSection, .y = centeredY },
                 1.5,
                 self.color
             );
 
             ray.DrawLineEx(
-                .{ .x = endSection, .y = centeredY},
-                .{ .x = endSection, .y = centeredY + 27},
+                .{ .x = endSection, .y = centeredY      },
+                .{ .x = endSection, .y = centeredY + 27 },
                 1.5,
                 self.color
             );
@@ -106,7 +105,6 @@ pub const StatsBar = struct {
 
             cursorX += textSize.width + 10;
         }
-
 
         return Size{ .width = self.width, .height = self.height };
     }
